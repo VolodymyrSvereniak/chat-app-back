@@ -1,4 +1,5 @@
 import { prisma } from "../lib/prisma";
+import { cloudinary } from "../lib/cloudinary";
 
 export const getAllContacts = async (userId: number) => {
   const contacts = await prisma.user.findMany({
@@ -16,4 +17,50 @@ export const getAllContacts = async (userId: number) => {
   });
 
   return contacts;
+};
+
+export const getMessagesByContactId = async (
+  userId: number,
+  contactId: number
+) => {
+  const messages = await prisma.message.findMany({
+    where: {
+      OR: [
+        {
+          senderId: userId,
+          receiverId: contactId,
+        },
+        {
+          senderId: contactId,
+          receiverId: userId,
+        },
+      ],
+    },
+    orderBy: { createdAt: "asc" },
+  });
+
+  return messages;
+};
+
+export const createNewMessage = async (
+  senderId: number,
+  receiverId: number,
+  text: string,
+  image?: string
+) => {
+  let imageUrl: string | undefined;
+
+  if (image) {
+    const uploadResponse = await cloudinary.uploader.upload(image);
+    imageUrl = uploadResponse.secure_url;
+  }
+
+  return await prisma.message.create({
+    data: {
+      senderId,
+      receiverId,
+      text: text || "",
+      image: imageUrl,
+    },
+  });
 };
