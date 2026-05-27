@@ -19,6 +19,42 @@ export const getAllContacts = async (userId: number) => {
   return contacts;
 };
 
+export const getRelatedContacts = async (userId: number) => {
+  const contacts = await prisma.user.findMany({
+    where: {
+      OR: [
+        { receivedMessages: { some: { senderId: userId } } },
+        { sentMessages: { some: { receiverId: userId } } },
+      ],
+      NOT: { id: userId },
+    },
+    select: {
+      id: true,
+      fullName: true,
+      email: true,
+      profilePicture: true,
+      receivedMessages: {
+        orderBy: { createdAt: "desc" },
+        take: 1,
+        select: { createdAt: true },
+      },
+      sentMessages: {
+        orderBy: { createdAt: "desc" },
+        take: 1,
+        select: { createdAt: true },
+      },
+    },
+  });
+
+  const getLatest = (contact: (typeof contacts)[number]) =>
+    Math.max(
+      contact.receivedMessages[0]?.createdAt?.getTime() ?? 0,
+      contact.sentMessages[0]?.createdAt?.getTime() ?? 0
+    );
+
+  return contacts.sort((a, b) => getLatest(b) - getLatest(a));
+};
+
 export const getMessagesByContactId = async (
   userId: number,
   contactId: number

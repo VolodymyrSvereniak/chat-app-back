@@ -4,6 +4,7 @@ import { protectedRoute } from "../middlewares/auth";
 import { asyncHandler } from "../utils/asyncHandler";
 import {
   getContacts,
+  getRelatedContacts,
   getMessages,
   sendMessage,
 } from "../controllers/message.controller";
@@ -14,12 +15,13 @@ import {
 
 const router = express.Router();
 
-router.get("/contacts", protectedRoute, asyncHandler(getContacts));
-// router.get("/chats", asyncHandler(getAllContacts));
-router.get("/:id", protectedRoute, asyncHandler(getMessages));
+router.use(protectedRoute);
+
+router.get("/contacts", asyncHandler(getContacts));
+router.get("/chats", asyncHandler(getRelatedContacts));
+router.get("/:id", asyncHandler(getMessages));
 router.post(
   "/send/:id",
-  protectedRoute,
   validate(sendMessageParamsSchema, "params"),
   validate(sendMessageBodySchema, "body"),
   asyncHandler(sendMessage)

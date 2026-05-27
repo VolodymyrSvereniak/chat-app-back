@@ -16,6 +16,13 @@ export const getContacts = async (
   res.status(200).json({ contacts });
 };
 
+export const getRelatedContacts = async (
+  req: Request,
+  res: Response
+): Promise<void> => {
+
+};
+
 export const getMessages = async (
   req: Request,
   res: Response
